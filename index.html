@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When gravity hits different 😂</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: linear-gradient(135deg, #e0f7fa, #fffde7); min-height: 100vh; display: flex; align-items: center; justify-content: center; font-family: system-ui, sans-serif; padding: 1rem; }
+.card { background: #fff; border-radius: 20px; padding: 16px; max-width: 380px; width: 100%; box-shadow: 0 8px 32px rgba(0,0,0,0.12); }
+.top-msg { text-align: center; font-size: 18px; font-weight: 600; color: #f57c00; margin-bottom: 12px; }
+.photo-wrap { position: relative; border-radius: 14px; overflow: visible; cursor: pointer; }
+.photo-wrap img { width: 100%; border-radius: 14px; display: block; user-select: none; -webkit-user-drag: none; }
+.tooltip { position: absolute; background: #f57c00; color: #fff; font-size: 13px; padding: 9px 16px; border-radius: 20px; pointer-events: none; opacity: 0; transition: opacity 0.25s; max-width: 220px; text-align: center; line-height: 1.45; z-index: 10; font-weight: 500; }
+.tooltip.show { opacity: 1; }
+.tooltip::after { content: ''; position: absolute; bottom: -9px; left: 50%; transform: translateX(-50%); border: 5px solid transparent; border-top-color: #f57c00; border-bottom: none; }
+.msg { margin-top: 14px; font-size: 15px; color: #444; text-align: center; line-height: 1.7; padding: 0 4px; }
+.hint { margin-top: 8px; font-size: 11px; color: #bbb; text-align: center; }
+.emoji-row { text-align: center; font-size: 22px; margin-top: 10px; letter-spacing: 4px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <p class="top-msg">😂 A message for you</p>
+  <div class="photo-wrap" id="pw" onclick="showTip(event)">
+    <img src="/images/20251112_071557.jpg">
+    <div class="tooltip" id="tip"></div>
+  </div>
+  <p class="msg">When you try to see the world differently 🙃<br>tap the photo!</p>
+  <p class="hint">tap the photo 👆</p>
+  <p class="emoji-row">😂 🙃 😜</p>
+</div>
+<script>
+var msgs = [
+  "I'm gay 😂",
+  "POV: Monday morning vibes 🙃",
+  "Why i'm gay",
+  "Gay forever",
+  "Spread gayism",
+  "Gays for life "
+];
+var last = -1, timer;
+function showTip(e) {
+  var pw = document.getElementById('pw');
+  var tip = document.getElementById('tip');
+  var r = pw.getBoundingClientRect();
+  var x = e.clientX - r.left, y = e.clientY - r.top;
+  var i; do { i = Math.floor(Math.random()*msgs.length); } while(i===last && msgs.length>1);
+  last = i; tip.textContent = msgs[i];
+  var w = 200;
+  tip.style.left = Math.min(Math.max(x-w/2,4), pw.offsetWidth-w-4)+'px';
+  tip.style.top = Math.max(y-75,6)+'px';
+  tip.style.maxWidth = w+'px';
+  tip.classList.add('show');
+  clearTimeout(timer); timer = setTimeout(function(){ tip.classList.remove('show'); }, 2500);
+}
+</script>
+</body>
+</html>
