@@ -1,60 +1,166 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>When gravity hits different 😂</title>
+<meta charset="utf-8">
+<title>Mario Clock</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body { background: linear-gradient(135deg, #e0f7fa, #fffde7); min-height: 100vh; display: flex; align-items: center; justify-content: center; font-family: system-ui, sans-serif; padding: 1rem; }
-.card { background: #fff; border-radius: 20px; padding: 16px; max-width: 380px; width: 100%; box-shadow: 0 8px 32px rgba(0,0,0,0.12); }
-.top-msg { text-align: center; font-size: 18px; font-weight: 600; color: #f57c00; margin-bottom: 12px; }
-.photo-wrap { position: relative; border-radius: 14px; overflow: visible; cursor: pointer; }
-.photo-wrap img { width: 100%; border-radius: 14px; display: block; user-select: none; -webkit-user-drag: none; }
-.tooltip { position: absolute; background: #f57c00; color: #fff; font-size: 13px; padding: 9px 16px; border-radius: 20px; pointer-events: none; opacity: 0; transition: opacity 0.25s; max-width: 220px; text-align: center; line-height: 1.45; z-index: 10; font-weight: 500; }
-.tooltip.show { opacity: 1; }
-.tooltip::after { content: ''; position: absolute; bottom: -9px; left: 50%; transform: translateX(-50%); border: 5px solid transparent; border-top-color: #f57c00; border-bottom: none; }
-.msg { margin-top: 14px; font-size: 15px; color: #444; text-align: center; line-height: 1.7; padding: 0 4px; }
-.hint { margin-top: 8px; font-size: 11px; color: #bbb; text-align: center; }
-.emoji-row { text-align: center; font-size: 22px; margin-top: 10px; letter-spacing: 4px; }
+  :root {
+    --sky: #5c94fc;
+    --ink: #000;
+    --white: #fcfcfc;
+    --coin: #fca044;
+    --font: "Press Start 2P", "Courier New", monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    background: var(--sky);
+  }
+
+  /* ---------- background video ---------- */
+  #bg {
+    position: fixed; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    /* keep the ground + Mario, crop the game's own HUD off the top */
+    object-position: 50% 100%;
+    image-rendering: pixelated;
+    pointer-events: none;
+  }
+
+  /* ---------- clock ---------- */
+  #hud {
+    position: fixed;
+    left: 50%; top: 7%;
+    transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center;
+    gap: 2.2vmin;
+    font-family: var(--font);
+    color: var(--white);
+    text-shadow: .45vmin .45vmin 0 var(--ink);
+    white-space: nowrap;
+    animation: hover 3.2s steps(8, end) infinite alternate;
+  }
+  @keyframes hover {
+    from { transform: translateX(-50%) translateY(0); }
+    to   { transform: translateX(-50%) translateY(-1.6vmin); }
+  }
+
+  #time {
+    display: flex; align-items: baseline;
+    font-size: 15vmin;
+    line-height: 1;
+    letter-spacing: -.02em;
+  }
+  #colon { display: inline-block; width: .6em; text-align: center; }
+  #colon.off { visibility: hidden; }
+  #ampm {
+    font-size: 4vmin;
+    margin-left: 1.6vmin;
+    align-self: flex-end;
+    padding-bottom: .8vmin;
+  }
+
+  #meta {
+    display: flex; align-items: center; gap: 4vmin;
+    font-size: 3.6vmin;
+    line-height: 1;
+  }
+  #coin {
+    width: 3.6vmin; height: 4.6vmin;
+    animation: spin .8s steps(4, end) infinite;
+    image-rendering: pixelated;
+    filter: drop-shadow(.4vmin .4vmin 0 #000);
+  }
+  @keyframes spin {
+    0%   { transform: scaleX(1); }
+    25%  { transform: scaleX(.55); }
+    50%  { transform: scaleX(.15); }
+    75%  { transform: scaleX(.55); }
+    100% { transform: scaleX(1); }
+  }
+  .coins { display: flex; align-items: center; gap: 1.2vmin; }
+
+  /* portrait fallback (if the widget is opened upright) */
+  @media (orientation: portrait) {
+    #time { font-size: 17vw; }
+    #meta { font-size: 4vw; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #hud, #coin { animation: none; }
+  }
 </style>
 </head>
 <body>
-<div class="card">
-  <p class="top-msg">😂 A message for you</p>
-  <div class="photo-wrap" id="pw" onclick="showTip(event)">
-    <img src="images/20251112_071557.jpg">
-    <div class="tooltip" id="tip"></div>
+
+<video id="bg" autoplay muted loop playsinline preload="auto" disablepictureinpicture>
+  <source src="mario.mp4" type="video/mp4">
+  <source src="mario.webm" type="video/webm">
+</video>
+
+<main id="hud" aria-live="off">
+  <div id="time"><span id="hh">00</span><span id="colon">:</span><span id="mm">00</span><span id="ampm">AM</span></div>
+  <div id="meta">
+    <span id="date">MON 07 DEC</span>
+    <span class="coins">
+      <svg id="coin" viewBox="0 0 8 12" shape-rendering="crispEdges" aria-hidden="true">
+        <g fill="#000"><rect x="2" y="0" width="4" height="1"/><rect x="1" y="1" width="6" height="1"/><rect x="0" y="2" width="8" height="8"/><rect x="1" y="10" width="6" height="1"/><rect x="2" y="11" width="4" height="1"/></g>
+        <g fill="#fca044"><rect x="2" y="1" width="4" height="1"/><rect x="1" y="2" width="6" height="8"/><rect x="2" y="10" width="4" height="1"/></g>
+        <g fill="#fcd8a8"><rect x="2" y="2" width="1" height="7"/></g>
+        <g fill="#b53120"><rect x="4" y="3" width="1" height="6"/></g>
+      </svg>
+      <span>&times;<span id="ss">00</span></span>
+    </span>
   </div>
-  <p class="msg">When you try to see the world differently 🙃<br>tap the photo!</p>
-  <p class="hint">tap the photo 👆</p>
-  <p class="emoji-row">😂 🙃 😜</p>
-</div>
+</main>
+
 <script>
-var msgs = [
-  "Deiva Thirumagan",
-  "I'm gay 😂",
-  "POV: Monday morning vibes 🙃",
-  "Why i'm gay",
-  "Gay forever",
-  "Spread gayism",
-  "Gays for life "
-];
-var last = -1, timer;
-function showTip(e) {
-  var pw = document.getElementById('pw');
-  var tip = document.getElementById('tip');
-  var r = pw.getBoundingClientRect();
-  var x = e.clientX - r.left, y = e.clientY - r.top;
-  var i; do { i = Math.floor(Math.random()*msgs.length); } while(i===last && msgs.length>1);
-  last = i; tip.textContent = msgs[i];
-  var w = 200;
-  tip.style.left = Math.min(Math.max(x-w/2,4), pw.offsetWidth-w-4)+'px';
-  tip.style.top = Math.max(y-75,6)+'px';
-  tip.style.maxWidth = w+'px';
-  tip.classList.add('show');
-  clearTimeout(timer); timer = setTimeout(function(){ tip.classList.remove('show'); }, 2500);
-}
+(function () {
+  // Options via URL:  ?24=1  -> 24-hour clock     ?sec=0 -> hide the seconds/coin counter
+  var q = new URLSearchParams(location.search);
+  var use24 = q.get("24") === "1";
+  if (q.get("sec") === "0") document.querySelector(".coins").style.display = "none";
+  if (use24) document.getElementById("ampm").style.display = "none";
+
+  var DAYS = ["SUN","MON","TUE","WED","THU","FRI","SAT"];
+  var MONS = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+  var hh = document.getElementById("hh"), mm = document.getElementById("mm"),
+      ss = document.getElementById("ss"), colon = document.getElementById("colon"),
+      ampm = document.getElementById("ampm"), date = document.getElementById("date");
+  var pad = function (n) { return n < 10 ? "0" + n : "" + n; };
+
+  function tick() {
+    var d = new Date(), h = d.getHours();
+    if (!use24) { ampm.textContent = h >= 12 ? "PM" : "AM"; h = h % 12 || 12; }
+    hh.textContent = use24 ? pad(h) : String(h);
+    mm.textContent = pad(d.getMinutes());
+    ss.textContent = pad(d.getSeconds());
+    date.textContent = DAYS[d.getDay()] + " " + pad(d.getDate()) + " " + MONS[d.getMonth()];
+    colon.className = d.getSeconds() % 2 ? "off" : "";
+    setTimeout(tick, 1000 - d.getMilliseconds());
+  }
+  tick();
+
+  // Some webviews block autoplay until a tap/visibility change -- retry gently.
+  var v = document.getElementById("bg");
+  function play() { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+  play();
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) play(); });
+  document.addEventListener("touchstart", play, { once: true });
+  setInterval(function () { if (v.paused) play(); }, 5000);
+
+  // Keep the screen awake where supported (desk-clock use)
+  if ("wakeLock" in navigator) {
+    var lock = function () { navigator.wakeLock.request("screen").catch(function () {}); };
+    lock();
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) lock(); });
+  }
+})();
 </script>
 </body>
 </html>
